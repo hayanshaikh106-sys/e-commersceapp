@@ -11,6 +11,7 @@ import com.hayan.ecommerseapp.service.VerificationTokenService;
 import com.hayan.ecommerseapp.dto.ForgotPasswordRequest;
 import com.hayan.ecommerseapp.dto.ResetPasswordRequest;
 import com.hayan.ecommerseapp.dto.RefreshTokenRequest;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 
 // The actual business logic now lives here — controller just calls into it
@@ -43,10 +44,12 @@ public class AuthController {
         // Delegate all the actual work to AuthService, wrap result as 200 OK
     }
 
-    @PostMapping("/login") // Handles POST requests to /api/auth/login
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
-        // Same pattern — controller just routes, service does the real work
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken // same header pattern as cart endpoints
+    ) {
+        return ResponseEntity.ok(authService.login(request, guestToken));
     }
 
     @GetMapping("/verify-email")

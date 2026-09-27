@@ -15,7 +15,9 @@ import com.hayan.ecommerseapp.entity.TokenType;
 import com.hayan.ecommerseapp.entity.VerificationToken;
 import com.hayan.ecommerseapp.entity.RefreshToken;
 import com.hayan.ecommerseapp.repository.RefreshTokenRepository;
+
 import java.time.LocalDateTime;
+
 
 @Service // Marks this as a Spring-managed business logic class
 @RequiredArgsConstructor
@@ -29,6 +31,7 @@ public class AuthService {
     private final EmailService emailService;
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final CartService cartService;
 
     public AuthResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().toLowerCase(); // consistent casing
@@ -66,8 +69,9 @@ public class AuthService {
         return new AuthResponse(accessToken, refreshToken);
     }
 
-    public AuthResponse login(LoginRequest request) {
-        String normalizedEmail = request.email().toLowerCase(); // consistent casing
+    public AuthResponse login(LoginRequest request, String guestToken) { // now accepts the guest token too
+
+        String normalizedEmail = request.email().toLowerCase();
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(normalizedEmail, request.password())
@@ -84,6 +88,8 @@ public class AuthService {
                 .expiryDate(LocalDateTime.now().plusDays(7))
                 .build();
         refreshTokenRepository.save(refreshTokenEntity);
+
+        cartService.mergeGuestCartIntoUserCart(user.getId(), guestToken); // merge happens right after successful login
 
         return new AuthResponse(accessToken, refreshToken);
     }
