@@ -109,6 +109,20 @@
 			<version>2.4.0</version>
 		</dependency>
 
+		<!-- Razorpay Java SDK: orders API + signature verification utility -->
+		<dependency>
+			<groupId>com.razorpay</groupId>
+			<artifactId>razorpay-java</artifactId>
+			<version>1.4.10</version>
+		</dependency>
+
+		<!-- OpenPDF: LGPL/MPL PDF library (not iText, which is AGPL). Version verified on Maven Central. -->
+		<dependency>
+			<groupId>com.github.librepdf</groupId>
+			<artifactId>openpdf</artifactId>
+			<version>3.0.8</version>
+		</dependency>
+
 
 	</dependencies>
 
